@@ -1,0 +1,36 @@
+{
+  "id": "ezcode.core.analysis",
+  "name": "Code Analysis",
+  "version": "2.0.0",
+  "description": "Project code analysis and statistics",
+  "author": "EZCode Team",
+  "license": "MIT",
+  "type": "core",
+  "entryAssembly": "EZCode.Analysis.dll",
+  "entryClass": "EZCode.Analysis.AnalysisPlugin",
+  "minAppVersion": "2.0.0",
+  "permissions": [
+    "filesystem.read"
+  ],
+  "features": [
+    "analysis.project",
+    "analysis.languages",
+    "analysis.tree",
+    "analysis.search",
+    "analysis.loc"
+  ],
+  "mcp": {
+    "enabled": true,
+    "tools": [
+      "analysis_project",
+      "analysis_languages",
+      "analysis_tree",
+      "analysis_search",
+      "analysis_file_info",
+      "analysis_loc"
+    ]
+  },
+  "resources": {
+    "dlls": ["EZCode.Analysis.dll"]
+  }
+}

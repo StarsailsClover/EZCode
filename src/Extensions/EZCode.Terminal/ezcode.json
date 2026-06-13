@@ -1,0 +1,43 @@
+{
+  "id": "ezcode.ide.terminal",
+  "name": "Integrated Terminal",
+  "version": "2.0.0",
+  "description": "Integrated terminal with command execution",
+  "author": "EZCode Team",
+  "license": "MIT",
+  "type": "ide",
+  "entryAssembly": "EZCode.Terminal.dll",
+  "entryClass": "EZCode.Terminal.TerminalPlugin",
+  "minAppVersion": "2.0.0",
+  "permissions": [
+    "process.execute",
+    "filesystem.read"
+  ],
+  "features": [
+    "terminal.create",
+    "terminal.execute",
+    "terminal.git",
+    "terminal.dotnet",
+    "terminal.npm"
+  ],
+  "mcp": {
+    "enabled": true,
+    "tools": [
+      "terminal_create",
+      "terminal_execute",
+      "terminal_run",
+      "terminal_get_output",
+      "terminal_clear",
+      "terminal_cd",
+      "terminal_list",
+      "terminal_close",
+      "terminal_pwd",
+      "terminal_git",
+      "terminal_dotnet",
+      "terminal_npm"
+    ]
+  },
+  "resources": {
+    "dlls": ["EZCode.Terminal.dll"]
+  }
+}

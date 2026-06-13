@@ -1,0 +1,40 @@
+{
+  "id": "ezcode.core.github",
+  "name": "GitHub Integration",
+  "version": "2.0.0",
+  "description": "GitHub API integration and repository management",
+  "author": "EZCode Team",
+  "license": "MIT",
+  "type": "core",
+  "entryAssembly": "EZCode.GitHub.dll",
+  "entryClass": "EZCode.GitHub.GitHubPlugin",
+  "minAppVersion": "2.0.0",
+  "permissions": [
+    "network.http",
+    "filesystem.write",
+    "git.execute"
+  ],
+  "features": [
+    "github.auth",
+    "github.repos",
+    "github.languages",
+    "github.clone",
+    "github.search"
+  ],
+  "mcp": {
+    "enabled": true,
+    "tools": [
+      "github_set_token",
+      "github_user",
+      "github_repos",
+      "github_repo",
+      "github_languages",
+      "github_clone",
+      "github_commits",
+      "github_search"
+    ]
+  },
+  "resources": {
+    "dlls": ["EZCode.GitHub.dll"]
+  }
+}

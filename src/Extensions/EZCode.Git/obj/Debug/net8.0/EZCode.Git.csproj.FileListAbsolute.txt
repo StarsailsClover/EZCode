@@ -1,0 +1,15 @@
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Git\bin\Debug\net8.0\EZCode.Git.deps.json
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Git\bin\Debug\net8.0\EZCode.Git.dll
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Git\bin\Debug\net8.0\EZCode.Git.pdb
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Git\bin\Debug\net8.0\EZCode.Plugins.Abstractions.dll
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Git\bin\Debug\net8.0\EZCode.Plugins.Abstractions.pdb
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Git\obj\Debug\net8.0\EZCode.Git.csproj.AssemblyReference.cache
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Git\obj\Debug\net8.0\EZCode.Git.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Git\obj\Debug\net8.0\EZCode.Git.AssemblyInfoInputs.cache
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Git\obj\Debug\net8.0\EZCode.Git.AssemblyInfo.cs
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Git\obj\Debug\net8.0\EZCode.Git.csproj.CoreCompileInputs.cache
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Git\obj\Debug\net8.0\EZCode.Git.csproj.Up2Date
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Git\obj\Debug\net8.0\EZCode.Git.dll
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Git\obj\Debug\net8.0\refint\EZCode.Git.dll
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Git\obj\Debug\net8.0\EZCode.Git.pdb
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Git\obj\Debug\net8.0\ref\EZCode.Git.dll

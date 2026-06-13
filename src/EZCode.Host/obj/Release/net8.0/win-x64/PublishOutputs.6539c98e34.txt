@@ -1,0 +1,3 @@
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\publish\win-x64\EZCode.pdb
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\publish\win-x64\EZCode.Plugins.Abstractions.pdb
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\publish\win-x64\EZCode.exe

@@ -1,0 +1,12 @@
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\EZCode.Plugins.Abstractions\bin\Debug\net8.0\EZCode.Plugins.Abstractions.deps.json
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\EZCode.Plugins.Abstractions\bin\Debug\net8.0\EZCode.Plugins.Abstractions.dll
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\EZCode.Plugins.Abstractions\bin\Debug\net8.0\EZCode.Plugins.Abstractions.pdb
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\EZCode.Plugins.Abstractions\obj\Debug\net8.0\EZCode.Plugins.Abstractions.csproj.AssemblyReference.cache
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\EZCode.Plugins.Abstractions\obj\Debug\net8.0\EZCode.Plugins.Abstractions.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\EZCode.Plugins.Abstractions\obj\Debug\net8.0\EZCode.Plugins.Abstractions.AssemblyInfoInputs.cache
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\EZCode.Plugins.Abstractions\obj\Debug\net8.0\EZCode.Plugins.Abstractions.AssemblyInfo.cs
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\EZCode.Plugins.Abstractions\obj\Debug\net8.0\EZCode.Plugins.Abstractions.csproj.CoreCompileInputs.cache
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\EZCode.Plugins.Abstractions\obj\Debug\net8.0\EZCode.Plugins.Abstractions.dll
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\EZCode.Plugins.Abstractions\obj\Debug\net8.0\refint\EZCode.Plugins.Abstractions.dll
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\EZCode.Plugins.Abstractions\obj\Debug\net8.0\EZCode.Plugins.Abstractions.pdb
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\EZCode.Plugins.Abstractions\obj\Debug\net8.0\ref\EZCode.Plugins.Abstractions.dll

@@ -1,0 +1,15 @@
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Analysis\bin\Release\net8.0\EZCode.Analysis.deps.json
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Analysis\bin\Release\net8.0\EZCode.Analysis.dll
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Analysis\bin\Release\net8.0\EZCode.Analysis.pdb
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Analysis\bin\Release\net8.0\EZCode.Plugins.Abstractions.dll
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Analysis\bin\Release\net8.0\EZCode.Plugins.Abstractions.pdb
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Analysis\obj\Release\net8.0\EZCode.Analysis.csproj.AssemblyReference.cache
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Analysis\obj\Release\net8.0\EZCode.Analysis.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Analysis\obj\Release\net8.0\EZCode.Analysis.AssemblyInfoInputs.cache
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Analysis\obj\Release\net8.0\EZCode.Analysis.AssemblyInfo.cs
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Analysis\obj\Release\net8.0\EZCode.Analysis.csproj.CoreCompileInputs.cache
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Analysis\obj\Release\net8.0\EZCode.A.02B46F60.Up2Date
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Analysis\obj\Release\net8.0\EZCode.Analysis.dll
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Analysis\obj\Release\net8.0\refint\EZCode.Analysis.dll
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Analysis\obj\Release\net8.0\EZCode.Analysis.pdb
+C:\Users\Sails\Documents\Workspace\AgentWorkspace\EZCode-v2\Extensions\EZCode.Analysis\obj\Release\net8.0\ref\EZCode.Analysis.dll

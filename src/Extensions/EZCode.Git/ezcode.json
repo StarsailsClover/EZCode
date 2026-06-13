@@ -1,0 +1,41 @@
+{
+  "id": "ezcode.core.git",
+  "name": "Git Core",
+  "version": "2.0.0",
+  "description": "Git repository management and operations",
+  "author": "EZCode Team",
+  "license": "MIT",
+  "type": "core",
+  "entryAssembly": "EZCode.Git.dll",
+  "entryClass": "EZCode.Git.GitPlugin",
+  "minAppVersion": "2.0.0",
+  "dependencies": {
+    "LibGit2Sharp": "0.30.0"
+  },
+  "permissions": [
+    "filesystem.read",
+    "git.execute"
+  ],
+  "features": [
+    "git.status",
+    "git.log",
+    "git.branches",
+    "git.diff",
+    "git.remote"
+  ],
+  "mcp": {
+    "enabled": true,
+    "tools": [
+      "git_is_repo",
+      "git_status",
+      "git_log",
+      "git_branches",
+      "git_remote",
+      "git_diff"
+    ]
+  },
+  "resources": {
+    "dlls": ["EZCode.Git.dll", "LibGit2Sharp.dll"],
+    "native": ["runtimes/**/native/*"]
+  }
+}
