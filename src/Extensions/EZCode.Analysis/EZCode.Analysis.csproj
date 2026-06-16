@@ -10,4 +10,10 @@
   <ItemGroup>
     <ProjectReference Include="..\..\EZCode.Plugins.Abstractions\EZCode.Plugins.Abstractions.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <None Update="ezcode.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
 </Project>

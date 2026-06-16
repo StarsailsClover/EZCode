@@ -15,10 +15,15 @@
   ],
   "features": [
     "editor.open",
+    "editor.get_content",
     "editor.edit",
     "editor.save",
     "editor.create",
-    "editor.search"
+    "editor.list_open",
+    "editor.close",
+    "editor.replace",
+    "editor.get_line",
+    "editor.insert_line"
   ],
   "mcp": {
     "enabled": true,

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 using EZCode.Plugins.Abstractions;
 using Microsoft.Extensions.Logging;
@@ -32,6 +33,8 @@ public class ExtensionContext : IExtensionContext
     public string DataDirectory { get; }
     
     public string ExtensionDirectory { get; }
+
+    internal ExtensionMcpBuilder McpBuilder => (ExtensionMcpBuilder)Mcp;
     
     public ExtensionContext(
         IServiceProvider serviceProvider,
@@ -127,7 +130,7 @@ public class EventAggregator : IEventAggregator
 public class ExtensionSettingsManager : ISettingsManager
 {
     private readonly string _settingsPath;
-    private readonly Dictionary<string, object> _settings;
+    private readonly Dictionary<string, JsonElement> _settings;
     
     public ExtensionSettingsManager(string dataDirectory)
     {
@@ -141,7 +144,7 @@ public class ExtensionSettingsManager : ISettingsManager
         {
             try
             {
-                return (T?)value;
+                return value.Deserialize<T>();
             }
             catch
             {
@@ -153,26 +156,26 @@ public class ExtensionSettingsManager : ISettingsManager
     
     public void Set<T>(string key, T value)
     {
-        _settings[key] = value!;
+        _settings[key] = JsonSerializer.SerializeToElement(value);
     }
     
     public async Task SaveAsync()
     {
-        var json = System.Text.Json.JsonSerializer.Serialize(_settings, new System.Text.Json.JsonSerializerOptions
+        var json = JsonSerializer.Serialize(_settings, new JsonSerializerOptions
         {
             WriteIndented = true
         });
         await File.WriteAllTextAsync(_settingsPath, json);
     }
     
-    private Dictionary<string, object> LoadSettings()
+    private Dictionary<string, JsonElement> LoadSettings()
     {
         if (File.Exists(_settingsPath))
         {
             try
             {
                 var json = File.ReadAllText(_settingsPath);
-                return System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(json) ?? new();
+                return JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json) ?? new();
             }
             catch
             {
@@ -232,7 +235,7 @@ public class ExtensionMcpBuilder : IMcpServerBuilder
     {
         _tools.Add(new McpToolRegistration
         {
-            Name = $"{_extensionId}_{name}",
+            Name = name,
             Description = description,
             Handler = handler
         });

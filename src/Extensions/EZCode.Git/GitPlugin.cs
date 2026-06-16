@@ -69,7 +69,7 @@ public class GitPlugin : IExtensionPackage
             if (!IsGitRepo(path))
                 return JsonSerializer.Serialize(new { error = "Not a git repository" });
             
-            var format = "%H|%s|%an|%ad|";
+            var format = "%H%x1f%s%x1f%an%x1f%ad%x1e";
             var result = ExecuteGitCommand(path, $"log -{count} --pretty=format:\"{format}\" --date=short");
             
             if (result.ExitCode != 0)
@@ -226,16 +226,22 @@ public class GitPlugin : IExtensionPackage
     private List<GitCommit> ParseGitLog(string output)
     {
         var commits = new List<GitCommit>();
-        var entries = output.Split('|', StringSplitOptions.RemoveEmptyEntries);
-        
-        for (int i = 0; i < entries.Length - 3; i += 4)
+        var records = output.Split('\u001e', StringSplitOptions.RemoveEmptyEntries);
+
+        foreach (var record in records)
         {
+            var fields = record.Split('\u001f');
+            if (fields.Length < 4)
+            {
+                continue;
+            }
+
             commits.Add(new GitCommit
             {
-                Sha = entries[i].Substring(0, Math.Min(7, entries[i].Length)),
-                Message = entries[i + 1],
-                Author = entries[i + 2],
-                Date = entries[i + 3]
+                Sha = fields[0].Substring(0, Math.Min(7, fields[0].Length)),
+                Message = fields[1],
+                Author = fields[2],
+                Date = fields[3]
             });
         }
         

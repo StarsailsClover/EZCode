@@ -11,4 +11,10 @@
     <ProjectReference Include="..\..\EZCode.Plugins.Abstractions\EZCode.Plugins.Abstractions.csproj" />
     <PackageReference Include="System.Net.Http.Json" Version="8.0.0" />
   </ItemGroup>
+
+  <ItemGroup>
+    <None Update="ezcode.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
 </Project>

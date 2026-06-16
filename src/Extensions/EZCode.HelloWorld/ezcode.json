@@ -35,22 +35,6 @@
     "assets": [],
     "native": []
   },
-  "ui": {
-    "sidebarItems": [
-      {
-        "icon": "Emoji2",
-        "label": "Hello World",
-        "page": "EZCode.HelloWorld.Views.HelloPage"
-      }
-    ],
-    "commands": [
-      {
-        "id": "hello.show",
-        "label": "显示问候",
-        "shortcut": "Ctrl+H"
-      }
-    ]
-  },
   "hooks": {
     "onInstall": null,
     "onUninstall": null,

@@ -184,8 +184,8 @@ public class AnalysisPlugin : IExtensionPackage
         
         foreach (var file in files)
         {
-            var ext = Path.GetExtension(file.Name).ToLower();
-            if (_languageMap.TryGetValue(ext, out var langInfo))
+            var ext = GetLanguageKey(file);
+            if (ext != null && _languageMap.TryGetValue(ext, out var langInfo))
             {
                 if (!languageStats.ContainsKey(langInfo.Name))
                 {
@@ -227,7 +227,7 @@ public class AnalysisPlugin : IExtensionPackage
         {
             var dirInfo = new DirectoryInfo(path);
             
-            foreach (var file in dirInfo.GetFiles("*.*", SearchOption.TopDirectoryOnly))
+            foreach (var file in dirInfo.GetFiles())
             {
                 files.Add(file);
             }
@@ -252,8 +252,8 @@ public class AnalysisPlugin : IExtensionPackage
         
         foreach (var file in files)
         {
-            var ext = Path.GetExtension(file.Name).ToLower();
-            if (_languageMap.TryGetValue(ext, out var langInfo))
+            var ext = GetLanguageKey(file);
+            if (ext != null && _languageMap.TryGetValue(ext, out var langInfo))
             {
                 if (!languageStats.ContainsKey(langInfo.Name))
                 {
@@ -302,8 +302,8 @@ public class AnalysisPlugin : IExtensionPackage
                 .Where(f => !IsExcludedFile(f.Name))
                 .OrderBy(f => f.Name))
             {
-                var ext = Path.GetExtension(file.Name).ToLower();
-                var language = _languageMap.TryGetValue(ext, out var lang) ? lang.Name : "Unknown";
+                var languageKey = GetLanguageKey(file);
+                var language = languageKey != null && _languageMap.TryGetValue(languageKey, out var lang) ? lang.Name : "Unknown";
                 
                 node.Children.Add(new DirectoryNode
                 {
@@ -337,7 +337,7 @@ public class AnalysisPlugin : IExtensionPackage
     private List<SearchResult> SearchPattern(string path, string pattern)
     {
         var results = new List<SearchResult>();
-        var files = GetAllFiles(path).Where(f => IsTextFile(f.Extension)).ToList();
+        var files = GetAllFiles(path).Where(IsTextFile).ToList();
         
         foreach (var file in files)
         {
@@ -365,17 +365,23 @@ public class AnalysisPlugin : IExtensionPackage
         return results;
     }
     
-    private bool IsTextFile(string extension)
+    private bool IsTextFile(FileInfo file)
     {
+        var extension = file.Extension;
         var textExtensions = new[] { ".cs", ".js", ".ts", ".html", ".css", ".json", ".xml", ".md",
             ".txt", ".yml", ".yaml", ".sql", ".sh", ".ps1", ".py", ".java", ".cpp", ".h" };
-        return textExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase);
+        if (textExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        return GetLanguageKey(file) is ".dockerfile";
     }
     
     private FileDetails GetFileInfo(string filePath)
     {
         var fileInfo = new FileInfo(filePath);
-        var ext = Path.GetExtension(filePath).ToLower();
+        var ext = GetLanguageKey(fileInfo) ?? Path.GetExtension(filePath).ToLowerInvariant();
         
         var details = new FileDetails
         {
@@ -393,7 +399,7 @@ public class AnalysisPlugin : IExtensionPackage
             details.LanguageColor = langInfo.Color;
         }
         
-        if (IsTextFile(ext))
+        if (IsTextFile(fileInfo))
         {
             try
             {
@@ -410,7 +416,7 @@ public class AnalysisPlugin : IExtensionPackage
     private LinesOfCodeResult CountLinesOfCode(string path)
     {
         var result = new LinesOfCodeResult();
-        var files = GetAllFiles(path).Where(f => IsTextFile(f.Extension)).ToList();
+        var files = GetAllFiles(path).Where(IsTextFile).ToList();
         
         foreach (var file in files)
         {
@@ -446,6 +452,17 @@ public class AnalysisPlugin : IExtensionPackage
                trimmed.StartsWith("/*") || 
                trimmed.StartsWith("*") ||
                trimmed.StartsWith("<!--");
+    }
+
+    private static string? GetLanguageKey(FileInfo file)
+    {
+        var extension = file.Extension.ToLowerInvariant();
+        if (!string.IsNullOrEmpty(extension))
+        {
+            return extension;
+        }
+
+        return file.Name.Equals("Dockerfile", StringComparison.OrdinalIgnoreCase) ? ".dockerfile" : null;
     }
     
     public Task ShutdownAsync()

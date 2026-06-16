@@ -16,9 +16,12 @@
   ],
   "features": [
     "github.auth",
+    "github.user",
     "github.repos",
+    "github.repo",
     "github.languages",
     "github.clone",
+    "github.commits",
     "github.search"
   ],
   "mcp": {

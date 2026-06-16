@@ -17,6 +17,7 @@
     "analysis.languages",
     "analysis.tree",
     "analysis.search",
+    "analysis.file_info",
     "analysis.loc"
   ],
   "mcp": {

@@ -42,11 +42,20 @@ public class TerminalPlugin : IExtensionPackage
         // Tool 1: Create terminal session
         context.Mcp.AddTool("terminal_create", "Create new terminal session", (string? workingDirectory) =>
         {
+            var resolvedDirectory = string.IsNullOrWhiteSpace(workingDirectory)
+                ? Environment.CurrentDirectory
+                : workingDirectory;
+
+            if (!Directory.Exists(resolvedDirectory))
+            {
+                return JsonSerializer.Serialize(new { error = $"Directory not found: {resolvedDirectory}" });
+            }
+
             var sessionId = $"terminal_{++_sessionCounter}";
             var session = new TerminalSession
             {
                 Id = sessionId,
-                WorkingDirectory = workingDirectory ?? Environment.CurrentDirectory,
+                WorkingDirectory = resolvedDirectory,
                 CreatedAt = DateTime.UtcNow
             };
             
@@ -185,6 +194,14 @@ public class TerminalPlugin : IExtensionPackage
         
         try
         {
+            if (!Directory.Exists(session.WorkingDirectory))
+            {
+                result.Success = false;
+                result.Error = $"Working directory not found: {session.WorkingDirectory}";
+                return result;
+            }
+
+            session.IsRunning = true;
             var shell = GetDefaultShell();
             var args = GetShellArgs(command);
             
@@ -240,6 +257,10 @@ public class TerminalPlugin : IExtensionPackage
             result.Success = false;
             result.Error = ex.Message;
         }
+        finally
+        {
+            session.IsRunning = false;
+        }
         
         return result;
     }
@@ -254,6 +275,14 @@ public class TerminalPlugin : IExtensionPackage
         
         try
         {
+            var resolvedWorkingDirectory = workingDirectory ?? Environment.CurrentDirectory;
+            if (!Directory.Exists(resolvedWorkingDirectory))
+            {
+                result.Success = false;
+                result.Error = $"Working directory not found: {resolvedWorkingDirectory}";
+                return result;
+            }
+
             var shell = GetDefaultShell();
             var args = GetShellArgs(command);
             
@@ -261,7 +290,7 @@ public class TerminalPlugin : IExtensionPackage
             {
                 FileName = shell,
                 Arguments = args,
-                WorkingDirectory = workingDirectory ?? Environment.CurrentDirectory,
+                WorkingDirectory = resolvedWorkingDirectory,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 UseShellExecute = false,
@@ -335,10 +364,9 @@ public class TerminalPlugin : IExtensionPackage
         return Task.CompletedTask;
     }
     
-    public ValueTask DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
-        ShutdownAsync().Wait();
-        return ValueTask.CompletedTask;
+        await ShutdownAsync();
     }
 }
 

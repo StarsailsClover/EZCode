@@ -19,7 +19,7 @@ public class ExtensionManager : IExtensionManager, IDisposable
     private readonly ILogger<ExtensionManager> _logger;
     private readonly IServiceProvider _serviceProvider;
     private readonly ConcurrentDictionary<string, LoadedExtension> _extensions = new();
-    private readonly string _extensionsDirectory;
+    private readonly string _installedExtensionsDirectory;
     
     public event EventHandler<ExtensionEventArgs>? ExtensionLoaded;
     public event EventHandler<ExtensionEventArgs>? ExtensionUnloaded;
@@ -34,12 +34,12 @@ public class ExtensionManager : IExtensionManager, IDisposable
     {
         _logger = logger;
         _serviceProvider = serviceProvider;
-        _extensionsDirectory = Path.Combine(
+        _installedExtensionsDirectory = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "EZCode",
             "Extensions");
         
-        Directory.CreateDirectory(_extensionsDirectory);
+        Directory.CreateDirectory(_installedExtensionsDirectory);
     }
     
     /// <summary>
@@ -47,7 +47,7 @@ public class ExtensionManager : IExtensionManager, IDisposable
     /// </summary>
     public async Task LoadAllExtensionsAsync()
     {
-        var extensionDirs = Directory.GetDirectories(_extensionsDirectory);
+        var extensionDirs = GetExtensionDirectories();
         
         foreach (var dir in extensionDirs)
         {
@@ -99,18 +99,20 @@ public class ExtensionManager : IExtensionManager, IDisposable
         {
             return ExtensionLoadResult.CreateFailed("Incompatible with current app version");
         }
+
+        var runtimePath = ResolveRuntimePath(extensionPath, manifest);
         
         try
         {
-            // 创建隔离加载上下文
-            var loadContext = new ExtensionLoadContext(extensionPath, manifest.Id);
-            
             // 加载入口程序集
-            var entryAssemblyPath = Path.Combine(extensionPath, manifest.EntryAssembly);
+            var entryAssemblyPath = Path.Combine(runtimePath, manifest.EntryAssembly);
             if (!File.Exists(entryAssemblyPath))
             {
                 return ExtensionLoadResult.CreateFailed($"Entry assembly not found: {manifest.EntryAssembly}");
             }
+
+            // 创建隔离加载上下文
+            var loadContext = new ExtensionLoadContext(entryAssemblyPath, manifest.Id);
             
             var assembly = loadContext.LoadFromAssemblyPath(entryAssemblyPath);
             
@@ -122,11 +124,12 @@ public class ExtensionManager : IExtensionManager, IDisposable
             }
             
             var instance = (IExtensionPackage)Activator.CreateInstance(entryType)!;
+            AssignManifest(instance, entryType, manifest);
             
             // 创建扩展上下文
             var context = new ExtensionContext(
                 _serviceProvider,
-                extensionPath,
+                runtimePath,
                 manifest.Id,
                 _logger);
             
@@ -144,11 +147,17 @@ public class ExtensionManager : IExtensionManager, IDisposable
                 Context = loadContext,
                 Instance = instance,
                 Manifest = manifest,
-                Path = extensionPath,
+                HostContext = context,
+                Path = runtimePath,
                 InitializedAt = DateTime.UtcNow
             };
             
             _extensions[manifest.Id] = loadedExtension;
+
+            if (!string.IsNullOrWhiteSpace(manifest.Hooks?.OnLoad))
+            {
+                await ExecuteHookAsync(loadedExtension, manifest.Hooks.OnLoad);
+            }
             
             ExtensionLoaded?.Invoke(this, new ExtensionEventArgs(instance));
             _logger.LogInformation($"Extension loaded: {manifest.Id} v{manifest.Version}");
@@ -257,7 +266,11 @@ public class ExtensionManager : IExtensionManager, IDisposable
     private bool CheckCompatibility(ExtensionManifest manifest)
     {
         var appVersion = GetAppVersion();
-        var minVersion = Version.Parse(manifest.MinAppVersion);
+        if (!TryParseVersion(manifest.MinAppVersion, out var minVersion))
+        {
+            _logger.LogWarning("Extension {ExtensionId} has invalid minimum app version: {Version}", manifest.Id, manifest.MinAppVersion);
+            return false;
+        }
         
         if (appVersion < minVersion)
         {
@@ -267,7 +280,12 @@ public class ExtensionManager : IExtensionManager, IDisposable
         
         if (!string.IsNullOrEmpty(manifest.MaxAppVersion))
         {
-            var maxVersion = Version.Parse(manifest.MaxAppVersion);
+            if (!TryParseVersion(manifest.MaxAppVersion, out var maxVersion))
+            {
+                _logger.LogWarning("Extension {ExtensionId} has invalid maximum app version: {Version}", manifest.Id, manifest.MaxAppVersion);
+                return false;
+            }
+
             if (appVersion > maxVersion)
             {
                 _logger.LogWarning($"Extension {manifest.Id} requires app version <= {maxVersion}");
@@ -280,13 +298,100 @@ public class ExtensionManager : IExtensionManager, IDisposable
     
     private async Task ExecuteHookAsync(LoadedExtension extension, string hookName)
     {
-        // 实现钩子执行逻辑
-        await Task.CompletedTask;
+        var method = extension.Instance.GetType().GetMethod(hookName, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        if (method == null)
+        {
+            throw new MissingMethodException(extension.Instance.GetType().FullName, hookName);
+        }
+
+        var parameters = method.GetParameters();
+        object?[] args = parameters.Length switch
+        {
+            0 => Array.Empty<object?>(),
+            1 when typeof(IExtensionContext).IsAssignableFrom(parameters[0].ParameterType) => new object?[] { extension.HostContext },
+            _ => throw new InvalidOperationException($"Hook '{hookName}' on extension '{extension.Manifest.Id}' has an unsupported signature")
+        };
+
+        var result = method.Invoke(extension.Instance, args);
+        if (result is Task task)
+        {
+            await task;
+        }
     }
     
     private Version GetAppVersion()
     {
         return Assembly.GetExecutingAssembly().GetName().Version ?? new Version(1, 0, 0);
+    }
+
+    internal IReadOnlyCollection<LoadedExtension> GetLoadedExtensions() =>
+        _extensions.Values.ToList();
+
+    private IEnumerable<string> GetExtensionDirectories()
+    {
+        var roots = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            _installedExtensionsDirectory
+        };
+
+        var currentDirectoryExtensions = Path.Combine(Directory.GetCurrentDirectory(), "src", "Extensions");
+        if (Directory.Exists(currentDirectoryExtensions))
+        {
+            roots.Add(currentDirectoryExtensions);
+        }
+
+        var baseDirectoryExtensions = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "Extensions"));
+        if (Directory.Exists(baseDirectoryExtensions))
+        {
+            roots.Add(baseDirectoryExtensions);
+        }
+
+        foreach (var root in roots)
+        {
+            foreach (var dir in Directory.GetDirectories(root))
+            {
+                yield return dir;
+            }
+        }
+    }
+
+    private string ResolveRuntimePath(string extensionPath, ExtensionManifest manifest)
+    {
+        if (File.Exists(Path.Combine(extensionPath, manifest.EntryAssembly)))
+        {
+            return extensionPath;
+        }
+
+        var candidatePaths = new[]
+        {
+            Path.Combine(extensionPath, "bin", "Debug", "net8.0"),
+            Path.Combine(extensionPath, "bin", "Release", "net8.0"),
+            Path.Combine(extensionPath, "bin", "Debug", "net8.0-windows10.0.19041.0"),
+            Path.Combine(extensionPath, "bin", "Release", "net8.0-windows10.0.19041.0")
+        };
+
+        var runtimePath = candidatePaths.FirstOrDefault(path => File.Exists(Path.Combine(path, manifest.EntryAssembly)));
+        return runtimePath ?? extensionPath;
+    }
+
+    private static void AssignManifest(IExtensionPackage instance, Type entryType, ExtensionManifest manifest)
+    {
+        var manifestProperty = entryType.GetProperty(nameof(IExtensionPackage.Manifest), BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        if (manifestProperty?.CanWrite == true)
+        {
+            manifestProperty.SetValue(instance, manifest);
+        }
+    }
+
+    private static bool TryParseVersion(string version, out Version parsedVersion)
+    {
+        if (Version.TryParse(version, out parsedVersion))
+        {
+            return true;
+        }
+
+        var normalized = version.StartsWith("v", StringComparison.OrdinalIgnoreCase) ? version[1..] : version;
+        return Version.TryParse(normalized, out parsedVersion);
     }
     
     public void Dispose()
@@ -363,6 +468,7 @@ public class LoadedExtension
     public required ExtensionLoadContext Context { get; init; }
     public required IExtensionPackage Instance { get; init; }
     public required ExtensionManifest Manifest { get; init; }
+    public required ExtensionContext HostContext { get; init; }
     public required string Path { get; init; }
     public DateTime InitializedAt { get; init; }
 }

@@ -20,95 +20,48 @@ class Program
     
     static async Task Main(string[] args)
     {
-        Console.WriteLine("╔════════════════════════════════════════════════╗");
-        Console.WriteLine("║     EZCode v2.0 - Architecture Verification   ║");
-        Console.WriteLine("╚════════════════════════════════════════════════╝");
-        Console.WriteLine();
-        
-        // 1. 初始化服务
-        Console.WriteLine("[1/5] Initializing services...");
-        InitializeServices();
-        
-        // 2. 启动MCP服务器
-        Console.WriteLine("[2/5] Starting MCP server...");
-        _mcpServer = _serviceProvider!.GetRequiredService<EzCodeMcpServer>();
-        await _mcpServer.StartAsync(CancellationToken.None);
-        Console.WriteLine("      ✓ MCP Server started");
-        
-        // 3. 加载扩展包
-        Console.WriteLine("[3/5] Loading extensions...");
-        var extensionManager = _serviceProvider.GetRequiredService<ExtensionManager>();
-        
-        // 订阅扩展包加载事件
-        extensionManager.ExtensionLoaded += (s, e) =>
+        var interactiveMode = IsInteractiveMode(args);
+
+        try
         {
-            Console.WriteLine($"      ✓ Extension loaded: {e.Extension.Id} v{e.Extension.Version}");
-        };
-        
-        extensionManager.ExtensionError += (s, e) =>
-        {
-            Console.WriteLine($"      ✗ Extension error: {e.Exception.Message}");
-        };
-        
-        await extensionManager.LoadAllExtensionsAsync();
-        
-        // 4. 显示加载状态
-        Console.WriteLine("[4/5] Extension load status:");
-        var extensions = extensionManager.LoadedExtensions.ToList();
-        Console.WriteLine($"      Total extensions loaded: {extensions.Count}");
-        foreach (var ext in extensions)
-        {
-            Console.WriteLine($"      - {ext.Name} ({ext.Id}) v{ext.Version}");
-        }
-        
-        // 5. 启动交互模式
-        Console.WriteLine();
-        Console.WriteLine("[5/5] EZCode Host is running!");
-        Console.WriteLine();
-        Console.WriteLine("Commands:");
-        Console.WriteLine("  list     - List loaded extensions");
-        Console.WriteLine("  mcp      - Test MCP tool call");
-        Console.WriteLine("  quit     - Exit");
-        Console.WriteLine();
-        
-        // 交互循环
-        while (true)
-        {
-            Console.Write("ezcode> ");
-            var input = Console.ReadLine()?.Trim().ToLower();
-            
-            switch (input)
+            InitializeServices(interactiveMode);
+
+            var extensionManager = _serviceProvider!.GetRequiredService<ExtensionManager>();
+            _mcpServer = _serviceProvider.GetRequiredService<EzCodeMcpServer>();
+
+            if (interactiveMode)
             {
-                case "list":
-                    ListExtensions(extensionManager);
-                    break;
-                    
-                case "mcp":
-                    await TestMcpAsync();
-                    break;
-                    
-                case "quit":
-                case "exit":
-                    goto cleanup;
-                    
-                default:
-                    if (!string.IsNullOrEmpty(input))
-                    {
-                        Console.WriteLine("Unknown command. Use: list, mcp, quit");
-                    }
-                    break;
+                extensionManager.ExtensionLoaded += (_, e) =>
+                    Console.WriteLine($"      ✓ Extension loaded: {e.Extension.Id} v{e.Extension.Version}");
+                extensionManager.ExtensionError += (_, e) =>
+                    Console.WriteLine($"      ✗ Extension error: {e.Exception.Message}");
+            }
+
+            await extensionManager.LoadAllExtensionsAsync();
+            await _mcpServer.StartAsync(CancellationToken.None);
+
+            if (interactiveMode)
+            {
+                await RunInteractiveAsync(extensionManager);
+            }
+            else
+            {
+                await WaitForShutdownAsync();
             }
         }
-        
-    cleanup:
-        Console.WriteLine();
-        Console.WriteLine("Shutting down...");
-        await _mcpServer.StopAsync();
-        (extensionManager as IDisposable)?.Dispose();
-        Console.WriteLine("Goodbye!");
+        finally
+        {
+            if (_mcpServer != null)
+            {
+                await _mcpServer.StopAsync();
+            }
+
+            (_serviceProvider as IDisposable)?.Dispose();
+            Log.CloseAndFlush();
+        }
     }
-    
-    static void InitializeServices()
+
+    static void InitializeServices(bool interactiveMode)
     {
         var services = new ServiceCollection();
         
@@ -118,14 +71,19 @@ class Program
             "EZCode", "Logs");
         Directory.CreateDirectory(logDir);
         
-        Log.Logger = new LoggerConfiguration()
+        var loggerConfiguration = new LoggerConfiguration()
             .MinimumLevel.Information()
-            .WriteTo.Console()
             .WriteTo.File(
                 Path.Combine(logDir, "ezcode-.log"),
                 rollingInterval: RollingInterval.Day,
-                outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss} [{Level}] {Message}{NewLine}{Exception}")
-            .CreateLogger();
+                outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss} [{Level}] {Message}{NewLine}{Exception}");
+
+        if (interactiveMode)
+        {
+            loggerConfiguration = loggerConfiguration.WriteTo.Console();
+        }
+
+        Log.Logger = loggerConfiguration.CreateLogger();
         
         services.AddLogging(builder => builder.AddSerilog());
         
@@ -139,6 +97,83 @@ class Program
         services.AddSingleton<EzCodeMcpServer>();
         
         _serviceProvider = services.BuildServiceProvider();
+    }
+
+    static bool IsInteractiveMode(string[] args)
+    {
+        if (args.Contains("--mcp", StringComparer.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        if (args.Contains("--interactive", StringComparer.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        return !Console.IsInputRedirected && !Console.IsOutputRedirected;
+    }
+
+    static async Task RunInteractiveAsync(ExtensionManager extensionManager)
+    {
+        Console.WriteLine("╔════════════════════════════════════════════════╗");
+        Console.WriteLine("║     EZCode v2.0 - Architecture Verification   ║");
+        Console.WriteLine("╚════════════════════════════════════════════════╝");
+        Console.WriteLine();
+
+        Console.WriteLine("[1/3] Extensions loaded:");
+        var extensions = extensionManager.LoadedExtensions.ToList();
+        Console.WriteLine($"      Total extensions loaded: {extensions.Count}");
+        foreach (var ext in extensions)
+        {
+            Console.WriteLine($"      - {ext.Name} ({ext.Id}) v{ext.Version}");
+        }
+
+        Console.WriteLine("[2/3] MCP server started");
+        Console.WriteLine("[3/3] EZCode Host is running");
+        Console.WriteLine();
+        Console.WriteLine("Commands:");
+        Console.WriteLine("  list     - List loaded extensions");
+        Console.WriteLine("  quit     - Exit");
+        Console.WriteLine();
+
+        while (true)
+        {
+            Console.Write("ezcode> ");
+            var input = Console.ReadLine()?.Trim().ToLowerInvariant();
+
+            switch (input)
+            {
+                case "list":
+                    ListExtensions(extensionManager);
+                    break;
+                case "quit":
+                case "exit":
+                    Console.WriteLine();
+                    Console.WriteLine("Shutting down...");
+                    Console.WriteLine("Goodbye!");
+                    return;
+                default:
+                    if (!string.IsNullOrEmpty(input))
+                    {
+                        Console.WriteLine("Unknown command. Use: list, quit");
+                    }
+                    break;
+            }
+        }
+    }
+
+    static async Task WaitForShutdownAsync()
+    {
+        if (_mcpServer == null)
+        {
+            return;
+        }
+
+        while (_mcpServer.IsRunning)
+        {
+            await Task.Delay(200);
+        }
     }
     
     static void ListExtensions(ExtensionManager manager)
@@ -165,13 +200,5 @@ class Program
             }
             Console.WriteLine();
         }
-    }
-    
-    static async Task TestMcpAsync()
-    {
-        Console.WriteLine();
-        Console.WriteLine("Testing MCP functionality...");
-        Console.WriteLine("(In a real scenario, this would call MCP tools via stdio)");
-        Console.WriteLine();
     }
 }

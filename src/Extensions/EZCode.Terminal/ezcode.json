@@ -16,6 +16,13 @@
   "features": [
     "terminal.create",
     "terminal.execute",
+    "terminal.run",
+    "terminal.get_output",
+    "terminal.clear",
+    "terminal.cd",
+    "terminal.list",
+    "terminal.close",
+    "terminal.pwd",
     "terminal.git",
     "terminal.dotnet",
     "terminal.npm"

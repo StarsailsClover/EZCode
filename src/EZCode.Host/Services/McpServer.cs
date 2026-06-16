@@ -31,14 +31,22 @@ public class EzCodeMcpServer : IDisposable
     {
         _logger = logger;
         _extensions = extensions;
+        _extensions.ExtensionLoaded += (_, args) => RegisterExtensionTools(args.Extension);
+        _extensions.ExtensionUnloaded += (_, args) => RemoveExtensionTools(args.Extension.Id);
     }
     
     public Task StartAsync(CancellationToken cancellationToken)
     {
         if (IsRunning) return Task.CompletedTask;
+
+        _cts = new CancellationTokenSource();
+        _tools.Clear();
         
         RegisterBuiltinTools();
-        RegisterExtensionTools();
+        foreach (var extension in _extensions.LoadedExtensions)
+        {
+            RegisterExtensionTools(extension);
+        }
         
         _serverTask = RunServerAsync(_cts.Token);
         IsRunning = true;
@@ -90,7 +98,18 @@ public class EzCodeMcpServer : IDisposable
                 }
             }
         }
-        catch { }
+        catch (OperationCanceledException)
+        {
+            // Ignore cancellation during shutdown.
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "MCP server loop terminated unexpectedly");
+        }
+        finally
+        {
+            IsRunning = false;
+        }
     }
     
     private async Task<McpResponse> ProcessRequestAsync(McpRequest request)
@@ -335,24 +354,141 @@ public class EzCodeMcpServer : IDisposable
         return excluded.Contains(name, StringComparer.OrdinalIgnoreCase);
     }
     
-    private void RegisterExtensionTools()
+    private void RegisterExtensionTools(IExtensionPackage extension)
     {
-        foreach (var ext in _extensions.LoadedExtensions)
+        if (extension is null)
         {
-            var mcpTools = ext.GetMcpTools();
-            if (mcpTools != null)
+            return;
+        }
+
+        if (_extensions is ExtensionManager extensionManager)
+        {
+            var loadedExtension = extensionManager
+                .GetLoadedExtensions()
+                .FirstOrDefault(item => item.Manifest.Id == extension.Id);
+
+            if (loadedExtension != null)
             {
-                foreach (var tool in mcpTools)
+                foreach (var tool in loadedExtension.HostContext.McpBuilder.GetTools())
                 {
-                    _tools.Add(new McpTool
+                    AddOrReplaceTool(new McpTool
                     {
                         Name = tool.Name,
                         Description = tool.Description,
-                        Handler = async (args) => "Extension tool executed"
+                        Handler = args => InvokeDelegateAsync(tool.Handler, args),
+                        ExtensionId = extension.Id
                     });
                 }
             }
         }
+
+        var mcpTools = extension.GetMcpTools();
+        if (mcpTools == null)
+        {
+            return;
+        }
+
+        foreach (var tool in mcpTools)
+        {
+            AddOrReplaceTool(new McpTool
+            {
+                Name = tool.Name,
+                Description = tool.Description,
+                Handler = args => InvokeDelegateAsync(tool.Handler, args),
+                ExtensionId = extension.Id
+            });
+        }
+    }
+
+    private void AddOrReplaceTool(McpTool tool)
+    {
+        var existing = _tools.FindIndex(t => string.Equals(t.Name, tool.Name, StringComparison.OrdinalIgnoreCase));
+        if (existing >= 0)
+        {
+            _logger.LogWarning("Replacing MCP tool registration: {ToolName}", tool.Name);
+            _tools[existing] = tool;
+            return;
+        }
+
+        _tools.Add(tool);
+    }
+
+    private void RemoveExtensionTools(string extensionId)
+    {
+        _tools.RemoveAll(tool => string.Equals(tool.ExtensionId, extensionId, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static async Task<string> InvokeDelegateAsync(Delegate handler, JsonElement args)
+    {
+        var parameters = handler.Method.GetParameters();
+        var values = new object?[parameters.Length];
+
+        for (int i = 0; i < parameters.Length; i++)
+        {
+            values[i] = BindParameter(parameters[i], args);
+        }
+
+        var result = handler.DynamicInvoke(values);
+        return await NormalizeDelegateResultAsync(result);
+    }
+
+    private static object? BindParameter(System.Reflection.ParameterInfo parameter, JsonElement args)
+    {
+        if (parameter.ParameterType == typeof(JsonElement))
+        {
+            return args;
+        }
+
+        if (args.ValueKind == JsonValueKind.Object && args.TryGetProperty(parameter.Name, out var property))
+        {
+            return DeserializeParameterValue(property, parameter.ParameterType);
+        }
+
+        if (parameter.HasDefaultValue)
+        {
+            return parameter.DefaultValue;
+        }
+
+        return parameter.ParameterType.IsValueType
+            ? Activator.CreateInstance(parameter.ParameterType)
+            : null;
+    }
+
+    private static object? DeserializeParameterValue(JsonElement value, Type parameterType)
+    {
+        var rawText = value.GetRawText();
+        return JsonSerializer.Deserialize(rawText, parameterType, new JsonSerializerOptions
+        {
+            PropertyNameCaseInsensitive = true
+        });
+    }
+
+    private static async Task<string> NormalizeDelegateResultAsync(object? result)
+    {
+        if (result is Task task)
+        {
+            await task;
+            var resultProperty = task.GetType().GetProperty("Result");
+            var awaitedResult = resultProperty?.GetValue(task);
+            return NormalizeObject(awaitedResult);
+        }
+
+        return NormalizeObject(result);
+    }
+
+    private static string NormalizeObject(object? value)
+    {
+        if (value == null)
+        {
+            return string.Empty;
+        }
+
+        return value switch
+        {
+            string text => text,
+            JsonElement element => element.GetRawText(),
+            _ => JsonSerializer.Serialize(value)
+        };
     }
     
     public void Dispose()
@@ -367,6 +503,7 @@ public class McpTool
     public string Name { get; set; } = "";
     public string Description { get; set; } = "";
     public Func<JsonElement, Task<string>> Handler { get; set; } = _ => Task.FromResult("");
+    public string? ExtensionId { get; set; }
 }
 
 public class McpRequest

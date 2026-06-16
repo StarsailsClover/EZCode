@@ -9,14 +9,13 @@
   "entryAssembly": "EZCode.Git.dll",
   "entryClass": "EZCode.Git.GitPlugin",
   "minAppVersion": "2.0.0",
-  "dependencies": {
-    "LibGit2Sharp": "0.30.0"
-  },
+  "dependencies": {},
   "permissions": [
     "filesystem.read",
     "git.execute"
   ],
   "features": [
+    "git.is_repo",
     "git.status",
     "git.log",
     "git.branches",
@@ -35,7 +34,6 @@
     ]
   },
   "resources": {
-    "dlls": ["EZCode.Git.dll", "LibGit2Sharp.dll"],
-    "native": ["runtimes/**/native/*"]
+    "dlls": ["EZCode.Git.dll"]
   }
 }

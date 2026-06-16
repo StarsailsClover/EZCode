@@ -9,6 +9,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\EZCode.Plugins.Abstractions\EZCode.Plugins.Abstractions.csproj" />
-    <PackageReference Include="LibGit2Sharp" Version="0.30.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="ezcode.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 </Project>

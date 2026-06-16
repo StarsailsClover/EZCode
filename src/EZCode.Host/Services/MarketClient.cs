@@ -57,18 +57,25 @@ public class MarketClient : IMarketClient
         {
             try
             {
-                var url = includePreRelease ? $"{source}?per_page=100" : $"{source}/latest";
-                var response = await _httpClient.GetFromJsonAsync<List<GitHubRelease>>(url);
-                
-                if (response != null)
+                if (includePreRelease)
                 {
+                    var response = await _httpClient.GetFromJsonAsync<List<GitHubRelease>>($"{source}?per_page=100");
+                    if (response == null)
+                    {
+                        continue;
+                    }
+
                     foreach (var release in response.Where(r => !r.Draft && (includePreRelease || !r.Prerelease)))
                     {
-                        var extension = ParseRelease(release);
-                        if (extension != null && (category == null || extension.Category == category))
-                        {
-                            extensions.Add(extension);
-                        }
+                        AddReleaseIfMatch(extensions, category, release);
+                    }
+                }
+                else
+                {
+                    var release = await _httpClient.GetFromJsonAsync<GitHubRelease>($"{source}/latest");
+                    if (release != null && !release.Draft && !release.Prerelease)
+                    {
+                        AddReleaseIfMatch(extensions, category, release);
                     }
                 }
             }
@@ -112,6 +119,7 @@ public class MarketClient : IMarketClient
         
         // 下载文件
         using var response = await _httpClient.GetAsync(extension.DownloadUrl, HttpCompletionOption.ResponseHeadersRead);
+        response.EnsureSuccessStatusCode();
         var totalBytes = response.Content.Headers.ContentLength ?? -1L;
         
         using var stream = await response.Content.ReadAsStreamAsync();
@@ -178,13 +186,42 @@ public class MarketClient : IMarketClient
         
         // 移动到最终目录
         var finalDir = Path.Combine(extensionDir, manifest.Id);
-        if (Directory.Exists(finalDir))
-        {
-            Directory.Delete(finalDir, true);
-        }
-        
         Directory.CreateDirectory(Path.GetDirectoryName(finalDir)!);
-        Directory.Move(extractDir, finalDir);
+        var backupDir = $"{finalDir}.bak.{Guid.NewGuid():N}";
+
+        try
+        {
+            if (Directory.Exists(finalDir))
+            {
+                Directory.Move(finalDir, backupDir);
+            }
+
+            Directory.Move(extractDir, finalDir);
+
+            if (Directory.Exists(backupDir))
+            {
+                Directory.Delete(backupDir, true);
+            }
+        }
+        catch
+        {
+            if (Directory.Exists(finalDir))
+            {
+                Directory.Delete(finalDir, true);
+            }
+
+            if (Directory.Exists(backupDir))
+            {
+                Directory.Move(backupDir, finalDir);
+            }
+
+            if (Directory.Exists(extractDir))
+            {
+                Directory.Delete(extractDir, true);
+            }
+
+            throw;
+        }
         
         // 清理临时文件
         File.Delete(packagePath);
@@ -271,6 +308,15 @@ public class MarketClient : IMarketClient
             IsPreRelease = release.Prerelease,
             Checksum = asset.Label // 可以使用label存储校验和
         };
+    }
+
+    private void AddReleaseIfMatch(List<MarketExtension> extensions, string? category, GitHubRelease release)
+    {
+        var extension = ParseRelease(release);
+        if (extension != null && (category == null || extension.Category == category))
+        {
+            extensions.Add(extension);
+        }
     }
     
     private async Task<bool> VerifyChecksumAsync(string filePath, string expectedChecksum)

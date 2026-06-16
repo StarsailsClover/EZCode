@@ -152,12 +152,16 @@ public class EditorPlugin : IExtensionPackage
         {
             if (!_openFiles.TryGetValue(path, out var file))
                 return "Error: File not open";
+
+            if (string.IsNullOrEmpty(search))
+                return "Error: Search term cannot be empty";
             
             if (replaceAll == true)
             {
                 var count = file.Content.Split(search).Length - 1;
                 file.Content = file.Content.Replace(search, replace);
                 file.IsModified = true;
+                file.LastModified = DateTime.UtcNow;
                 return $"Replaced {count} occurrences";
             }
             else
@@ -167,6 +171,7 @@ public class EditorPlugin : IExtensionPackage
                 {
                     file.Content = file.Content.Substring(0, index) + replace + file.Content.Substring(index + search.Length);
                     file.IsModified = true;
+                    file.LastModified = DateTime.UtcNow;
                     return "Replaced 1 occurrence";
                 }
                 return "Search term not found";
@@ -191,12 +196,16 @@ public class EditorPlugin : IExtensionPackage
         {
             if (!_openFiles.TryGetValue(path, out var file))
                 return "Error: File not open";
+
+            if (line < 1)
+                return "Error: Line number must be greater than or equal to 1";
             
             var lines = file.Content.Split('\n').ToList();
             var insertIndex = Math.Min(line - 1, lines.Count);
             lines.Insert(insertIndex, content);
             file.Content = string.Join("\n", lines);
             file.IsModified = true;
+            file.LastModified = DateTime.UtcNow;
             
             return $"Line inserted at position {line}";
         });

@@ -11,6 +11,7 @@ public class HelloWorldPlugin : IExtensionPackage
 {
     private IExtensionContext? _context;
     private int _callCount = 0;
+    private readonly List<IDisposable> _subscriptions = new();
     
     public string Id => "ezcode.demo.helloworld";
     public string Name => "Hello World";
@@ -111,10 +112,11 @@ public class HelloWorldPlugin : IExtensionPackage
         });
         
         // 订阅事件
-        context.Events.Subscribe<TestEvent>(evt =>
+        var subscription = context.Events.Subscribe<TestEvent>(evt =>
         {
             context.Logger.LogInformation($"📨 Received event: {evt.Message}");
         });
+        _subscriptions.Add(subscription);
         
         // 触发测试事件
         context.Events.Publish(new TestEvent { Message = "Hello from HelloWorld plugin!" });
@@ -137,6 +139,12 @@ public class HelloWorldPlugin : IExtensionPackage
     
     public Task ShutdownAsync()
     {
+        foreach (var subscription in _subscriptions)
+        {
+            subscription.Dispose();
+        }
+        _subscriptions.Clear();
+
         _context?.Logger.LogInformation("👋 Hello World plugin shutting down...");
         return Task.CompletedTask;
     }
@@ -145,6 +153,16 @@ public class HelloWorldPlugin : IExtensionPackage
     {
         _context?.Logger.LogInformation("🗑️ Hello World plugin disposed");
         return ValueTask.CompletedTask;
+    }
+
+    private void OnPluginLoad(IExtensionContext context)
+    {
+        context.Logger.LogInformation("HelloWorld onLoad hook executed");
+    }
+
+    private void OnPluginUnload(IExtensionContext context)
+    {
+        context.Logger.LogInformation("HelloWorld onUnload hook executed");
     }
     
     // 可返回的MCP工具描述符

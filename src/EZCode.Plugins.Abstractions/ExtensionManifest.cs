@@ -166,4 +166,5 @@ public static class ExtensionTypes
     public const string IDE = "ide";
     public const string Productivity = "prod";
     public const string Theme = "theme";
+    public const string Demo = "demo";
 }
