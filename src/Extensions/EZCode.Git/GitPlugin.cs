@@ -139,6 +139,52 @@ public class GitPlugin : IExtensionPackage
                 diff = result.ExitCode == 0 ? result.Output : result.Error 
             });
         });
+
+        // Tool 7: Get current branch
+        context.Mcp.AddTool("git_current_branch", "Get current checked out branch", (string path) =>
+        {
+            if (!IsGitRepo(path))
+                return JsonSerializer.Serialize(new { error = "Not a git repository" });
+
+            var result = ExecuteGitCommand(path, "branch --show-current");
+            if (result.ExitCode != 0)
+                return JsonSerializer.Serialize(new { error = result.Error });
+
+            return JsonSerializer.Serialize(new
+            {
+                path,
+                branch = result.Output.Trim()
+            });
+        });
+
+        // Tool 8: Show commit details
+        context.Mcp.AddTool("git_show_commit", "Show details for a specific commit", (string path, string sha) =>
+        {
+            if (!IsGitRepo(path))
+                return JsonSerializer.Serialize(new { error = "Not a git repository" });
+
+            if (string.IsNullOrWhiteSpace(sha))
+                return JsonSerializer.Serialize(new { error = "Commit sha is required" });
+
+            var format = "%H%x1f%an%x1f%ae%x1f%ad%x1f%s%x1e";
+            var summaryResult = ExecuteGitCommand(path, $"show --quiet --date=iso --pretty=format:\"{format}\" {sha}");
+            if (summaryResult.ExitCode != 0)
+                return JsonSerializer.Serialize(new { error = summaryResult.Error });
+
+            var diffResult = ExecuteGitCommand(path, $"show --stat --oneline --no-color {sha}");
+            var fields = summaryResult.Output.Split('\u001f', '\u001e', StringSplitOptions.RemoveEmptyEntries);
+
+            return JsonSerializer.Serialize(new
+            {
+                path,
+                sha = fields.ElementAtOrDefault(0),
+                author = fields.ElementAtOrDefault(1),
+                email = fields.ElementAtOrDefault(2),
+                date = fields.ElementAtOrDefault(3),
+                subject = fields.ElementAtOrDefault(4),
+                summary = diffResult.ExitCode == 0 ? diffResult.Output : diffResult.Error
+            });
+        });
     }
     
     private bool IsGitRepo(string path)

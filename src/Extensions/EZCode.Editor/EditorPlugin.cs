@@ -209,6 +209,67 @@ public class EditorPlugin : IExtensionPackage
             
             return $"Line inserted at position {line}";
         });
+
+        // Tool 11: Search within file
+        context.Mcp.AddTool("editor_search_in_file", "Search text in an open file", (string path, string query, bool? caseSensitive) =>
+        {
+            if (!_openFiles.TryGetValue(path, out var file))
+                return "Error: File not open";
+
+            if (string.IsNullOrEmpty(query))
+                return "Error: Search query cannot be empty";
+
+            var comparison = caseSensitive == true
+                ? StringComparison.Ordinal
+                : StringComparison.OrdinalIgnoreCase;
+
+            var matches = file.Content
+                .Split('\n')
+                .Select((lineContent, index) => new { line = index + 1, content = lineContent })
+                .Where(entry => entry.content.Contains(query, comparison))
+                .Take(200)
+                .ToList();
+
+            return JsonSerializer.Serialize(new
+            {
+                path,
+                query,
+                case_sensitive = caseSensitive == true,
+                count = matches.Count,
+                matches
+            });
+        });
+
+        // Tool 12: Append content
+        context.Mcp.AddTool("editor_append", "Append content to the end of an open file", (string path, string content) =>
+        {
+            if (!_openFiles.TryGetValue(path, out var file))
+                return "Error: File not open";
+
+            file.Content = string.IsNullOrEmpty(file.Content)
+                ? content
+                : $"{file.Content}\n{content}";
+            file.IsModified = true;
+            file.LastModified = DateTime.UtcNow;
+            return "Content appended";
+        });
+
+        // Tool 13: Delete line
+        context.Mcp.AddTool("editor_delete_line", "Delete a specific line from an open file", (string path, int line) =>
+        {
+            if (!_openFiles.TryGetValue(path, out var file))
+                return "Error: File not open";
+
+            var lines = file.Content.Split('\n').ToList();
+            if (line < 1 || line > lines.Count)
+                return $"Error: Line {line} out of range (1-{lines.Count})";
+
+            lines.RemoveAt(line - 1);
+            file.Content = string.Join("\n", lines);
+            file.IsModified = true;
+            file.LastModified = DateTime.UtcNow;
+            return $"Line {line} deleted";
+        });
     }
     
     private static string DetectLanguage(string path)

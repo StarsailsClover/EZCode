@@ -165,6 +165,100 @@ public class AnalysisPlugin : IExtensionPackage
             var loc = CountLinesOfCode(path);
             return JsonSerializer.Serialize(loc);
         });
+
+        // Tool 7: Summarize project health
+        context.Mcp.AddTool("analysis_summary", "Get compact project summary", (string path) =>
+        {
+            if (!Directory.Exists(path))
+                return $"Error: Directory not found: {path}";
+
+            var project = AnalyzeDirectory(path);
+            var loc = CountLinesOfCode(path);
+            var summary = new
+            {
+                path,
+                total_files = project.TotalFiles,
+                total_size = project.TotalSize,
+                primary_language = project.PrimaryLanguage,
+                language_count = project.Languages.Count,
+                total_lines = loc.Total,
+                code_lines = loc.Code,
+                comment_lines = loc.Comments,
+                blank_lines = loc.Blank,
+                top_languages = project.Languages.Take(5).Select(language => new
+                {
+                    name = language.Language,
+                    files = language.FileCount,
+                    size = language.TotalSize
+                })
+            };
+            return JsonSerializer.Serialize(summary);
+        });
+
+        // Tool 8: Find large files
+        context.Mcp.AddTool("analysis_large_files", "Find the largest files in a directory", (string path, int? count) =>
+        {
+            if (!Directory.Exists(path))
+                return $"Error: Directory not found: {path}";
+
+            var files = GetAllFiles(path)
+                .OrderByDescending(file => file.Length)
+                .Take(Math.Clamp(count ?? 20, 1, 200))
+                .Select(file => new
+                {
+                    path = file.FullName,
+                    name = file.Name,
+                    size = file.Length,
+                    extension = GetLanguageKey(file) ?? file.Extension,
+                    modified = file.LastWriteTimeUtc
+                });
+
+            return JsonSerializer.Serialize(files);
+        });
+
+        // Tool 9: Scan TODO markers
+        context.Mcp.AddTool("analysis_todo_scan", "Scan source files for TODO-like markers", (string path) =>
+        {
+            if (!Directory.Exists(path))
+                return $"Error: Directory not found: {path}";
+
+            var markers = new[] { "TODO", "FIXME", "HACK", "XXX", "BUG" };
+            var results = new List<object>();
+
+            foreach (var file in GetAllFiles(path).Where(IsTextFile))
+            {
+                try
+                {
+                    var lines = File.ReadAllLines(file.FullName);
+                    for (int i = 0; i < lines.Length; i++)
+                    {
+                        var line = lines[i];
+                        var marker = markers.FirstOrDefault(item => line.Contains(item, StringComparison.OrdinalIgnoreCase));
+                        if (marker != null)
+                        {
+                            results.Add(new
+                            {
+                                file = file.FullName,
+                                line = i + 1,
+                                marker,
+                                content = line.Trim()
+                            });
+                        }
+
+                        if (results.Count >= 200)
+                        {
+                            return JsonSerializer.Serialize(results);
+                        }
+                    }
+                }
+                catch
+                {
+                    // Ignore unreadable files.
+                }
+            }
+
+            return JsonSerializer.Serialize(results);
+        });
     }
     
     private ProjectAnalysis AnalyzeDirectory(string path)
