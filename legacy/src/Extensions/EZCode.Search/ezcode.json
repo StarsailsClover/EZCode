@@ -1,0 +1,23 @@
+{
+  "id": "ezcode.core.search",
+  "name": "Code Search",
+  "version": "2.0.0",
+  "description": "Fast project text, symbol and file search tools",
+  "author": "EZCode Team",
+  "license": "MIT",
+  "type": "core",
+  "entryAssembly": "EZCode.Search.dll",
+  "entryClass": "EZCode.Search.SearchPlugin",
+  "minAppVersion": "2.0.0",
+  "dependencies": {},
+  "permissions": ["filesystem.read"],
+  "features": ["search.text", "search.files", "search.symbols", "search.todos"],
+  "mcp": {
+    "enabled": true,
+    "tools": [
+      "search_text", "search_files", "search_regex", "search_symbol", "search_todos",
+      "search_references", "search_large_files", "search_by_extension", "search_empty_files"
+    ]
+  },
+  "resources": { "dlls": ["EZCode.Search.dll"] }
+}

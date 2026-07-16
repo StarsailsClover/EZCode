@@ -1,0 +1,20 @@
+{
+  "id": "ezcode.core.snippets",
+  "name": "Snippet Library",
+  "version": "2.0.0",
+  "description": "Persistent code snippet library tools",
+  "author": "EZCode Team",
+  "license": "MIT",
+  "type": "core",
+  "entryAssembly": "EZCode.Snippets.dll",
+  "entryClass": "EZCode.Snippets.SnippetsPlugin",
+  "minAppVersion": "2.0.0",
+  "dependencies": {},
+  "permissions": ["filesystem.read", "filesystem.write"],
+  "features": ["snippets.list", "snippets.get", "snippets.add", "snippets.remove", "snippets.search"],
+  "mcp": {
+    "enabled": true,
+    "tools": ["snippets_list", "snippets_get", "snippets_add", "snippets_remove", "snippets_search"]
+  },
+  "resources": { "dlls": ["EZCode.Snippets.dll"] }
+}

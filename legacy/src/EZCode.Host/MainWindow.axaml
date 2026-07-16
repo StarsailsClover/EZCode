@@ -1,0 +1,96 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:EZCode.Host.ViewModels"
+        x:Class="EZCode.Host.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding Title}"
+        Width="1200" Height="800"
+        MinWidth="800" MinHeight="600"
+        WindowStartupLocation="CenterScreen">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel />
+    </Design.DataContext>
+
+    <DockPanel>
+        <!-- Menu Bar -->
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_File">
+                <MenuItem Header="_Open Project..." />
+                <MenuItem Header="_Settings" />
+                <Separator />
+                <MenuItem Header="E_xit" />
+            </MenuItem>
+            <MenuItem Header="_View">
+                <MenuItem Header="_Sidebar" IsChecked="True" />
+                <MenuItem Header="_Status Bar" IsChecked="True" />
+            </MenuItem>
+            <MenuItem Header="_Extensions">
+                <MenuItem Header="_Manage Extensions..." />
+                <MenuItem Header="_Marketplace..." />
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="_About" />
+            </MenuItem>
+        </Menu>
+
+        <!-- Main Content -->
+        <Grid ColumnDefinitions="220,*" DockPanel.Dock="Bottom">
+            <!-- Left Sidebar -->
+            <Border Grid.Column="0" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"
+                    BorderBrush="{DynamicResource SystemControlForegroundChromeDisabledBrush}"
+                    BorderThickness="0,0,1,0">
+                <Grid RowDefinitions="Auto,*">
+                    <!-- Sidebar Header -->
+                    <Border Grid.Row="0" Padding="12,8"
+                            Background="{DynamicResource SystemControlBackgroundChromeMediumBrush}">
+                        <TextBlock Text="EZCode" FontSize="14" FontWeight="Bold" />
+                    </Border>
+
+                    <!-- Extension Sidebar Items -->
+                    <ScrollViewer Grid.Row="1">
+                        <ItemsControl ItemsSource="{Binding SidebarItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Padding="12,8" Margin="4,2" CornerRadius="4"
+                                            Background="Transparent"
+                                            Cursor="Hand">
+                                        <TextBlock Text="{Binding Label}" FontSize="13" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- Main Content Area -->
+            <Grid Grid.Column="1" RowDefinitions="*,Auto">
+                <!-- Welcome / Editor Area -->
+                <Border Grid.Row="0" Padding="32">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="16">
+                        <TextBlock Text="Welcome to EZCode IDE"
+                                   FontSize="28" FontWeight="Light"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="An extensible code editor with plugin support"
+                                   FontSize="16" Foreground="{DynamicResource SystemControlForegroundChromeDisabledBrush}"
+                                   HorizontalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal" Spacing="12"
+                                    HorizontalAlignment="Center" Margin="0,16,0,0">
+                            <Button Content="Open Project" Padding="16,8" FontSize="14" />
+                            <Button Content="Manage Extensions" Padding="16,8" FontSize="14" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Status Bar -->
+                <Border Grid.Row="1" Padding="8,4"
+                        Background="{DynamicResource SystemControlBackgroundChromeMediumBrush}"
+                        BorderBrush="{DynamicResource SystemControlForegroundChromeDisabledBrush}"
+                        BorderThickness="0,1,0,0">
+                    <TextBlock Text="{Binding StatusText}" FontSize="12" />
+                </Border>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>

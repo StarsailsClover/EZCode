@@ -1,0 +1,143 @@
+{
+  "name": "ezcode",
+  "displayName": "EZCode",
+  "description": "AI 原生的 Agent IDE —— 在 VS Code 中让智能体读写代码、执行命令、完成多步编码任务。",
+  "version": "26.0.0",
+  "publisher": "ezcode",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/StarsailsClover/EZCode.git"
+  },
+  "keywords": ["ai", "agent", "llm", "copilot", "chat", "assistant"],
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": ["AI", "Chat", "Programming Languages"],
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "ezcode",
+          "title": "EZCode",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "ezcode": [
+        {
+          "id": "ezcode.chat",
+          "name": "对话",
+          "type": "webview"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "ezcode.openSettings",
+        "title": "EZCode: 打开设置"
+      },
+      {
+        "command": "ezcode.newChat",
+        "title": "EZCode: 新建对话"
+      },
+      {
+        "command": "ezcode.addSelectionToChat",
+        "title": "EZCode: 把选区加入对话"
+      },
+      {
+        "command": "ezcode.addToKnowledge",
+        "title": "EZCode: 添加到知识库"
+      },
+      {
+        "command": "ezcode.rebuildKnowledge",
+        "title": "EZCode: 重建知识库索引"
+      },
+      {
+        "command": "ezcode.clearKnowledge",
+        "title": "EZCode: 清空知识库"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "ezcode.addSelectionToChat",
+          "when": "editorHasSelection",
+          "group": "ezcode@1"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "ezcode.addToKnowledge",
+          "group": "ezcode@1"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "EZCode",
+      "properties": {
+        "ezcode.provider.type": {
+          "type": "string",
+          "enum": ["openai", "openai-compatible", "anthropic", "google"],
+          "default": "openai-compatible",
+          "description": "LLM 供应商类型。"
+        },
+        "ezcode.provider.baseUrl": {
+          "type": "string",
+          "default": "https://api.openai.com/v1",
+          "description": "API 基址。OpenAI 官方、国内中转或本地 Ollama/LM Studio 的 /v1 端点。"
+        },
+        "ezcode.provider.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "API Key。本地服务（如 Ollama）可留空。"
+        },
+        "ezcode.provider.model": {
+          "type": "string",
+          "default": "gpt-4o-mini",
+          "description": "使用的模型 id。"
+        },
+        "ezcode.agent.maxSteps": {
+          "type": "number",
+          "default": 25,
+          "description": "单轮任务最大步数，防止死循环。"
+        },
+        "ezcode.agent.allowedCommands": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "命令白名单：run_command 的命令若以列表中任一项为前缀，则自动放行、无需逐次确认。按前缀匹配（非子串），例如 \"npm run\" 会放行 \"npm run build\"。留空则所有命令都需确认。"
+        },
+        "ezcode.agent.autoApproveCommands": {
+          "type": "boolean",
+          "default": false,
+          "description": "自动放行全部 run_command 命令（不弹确认框）。谨慎开启——agent 将能不经确认执行任意 shell 命令。仅影响命令执行，写文件仍需确认。"
+        },
+        "ezcode.knowledge.embeddingModel": {
+          "type": "string",
+          "default": "text-embedding-3-small",
+          "description": "知识库检索用的 embedding 模型 id（走 provider 的 baseUrl/apiKey）。中转不支持时自动降级为本地关键词检索。"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "vscode:prepublish": "node esbuild.mjs --production"
+  },
+  "devDependencies": {
+    "@ezcode/agent-core": "0.0.1",
+    "@ezcode/knowledge": "0.0.1",
+    "@ezcode/llm": "0.0.1",
+    "@ezcode/shared": "0.0.1",
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.90.0",
+    "esbuild": "^0.24.0"
+  }
+}

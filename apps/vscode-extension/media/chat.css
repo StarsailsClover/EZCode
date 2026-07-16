@@ -1,0 +1,957 @@
+/*
+ * EZCode 聊天面板样式。
+ * 全部使用 VS Code 主题变量，自动适配明/暗色主题，与 IDE 视觉一致。
+ * 设计目标：干净、克制、有呼吸感——圆角、细边框、柔和分隔，避免生硬色块。
+ */
+
+* {
+  box-sizing: border-box;
+}
+
+/*
+ * hidden 属性必须始终生效。默认的 [hidden]{display:none} 是属性选择器
+ * (0,1,0)，会被任何 id/class 上的 display 声明（如 #knowledge-panel 的
+ * display:flex、.icon-btn 的 display:inline-flex）覆盖，导致设了 hidden
+ * 也关不掉。用 !important 的全局规则兜底，一次性修好所有隐藏元素。
+ */
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  color: var(--vscode-foreground);
+  background: var(--vscode-sideBar-background);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* ---- 通用图标按钮 ---- */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--vscode-icon-foreground, var(--vscode-foreground));
+  cursor: pointer;
+  opacity: 0.8;
+  transition: background 0.12s ease, opacity 0.12s ease;
+}
+
+.icon-btn:hover {
+  background: var(--vscode-toolbar-hoverBackground, rgba(127, 127, 127, 0.18));
+  opacity: 1;
+}
+
+.icon-btn svg {
+  display: block;
+}
+
+.icon-btn.primary {
+  color: var(--vscode-button-background);
+}
+
+.icon-btn.primary:hover {
+  color: var(--vscode-button-hoverBackground, var(--vscode-button-background));
+}
+
+.icon-btn.danger:hover {
+  color: var(--vscode-errorForeground);
+}
+
+/* ---- 会话头部栏 ---- */
+#session-bar {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--vscode-panel-border);
+  background: var(--vscode-sideBar-background);
+}
+
+#session-select {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  color: var(--vscode-dropdown-foreground);
+  background: var(--vscode-dropdown-background);
+  border: 1px solid var(--vscode-dropdown-border, var(--vscode-panel-border));
+  border-radius: 6px;
+  padding: 0 8px;
+  font-family: inherit;
+  font-size: 0.9em;
+}
+
+/* ---- 消息区 ---- */
+/* wrap 是定位容器，让"跳到最新"浮动按钮相对消息区定位；#messages 在其中滚动。 */
+#messages-wrap {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  display: flex;
+}
+
+#messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ---- 跳到最新 浮动按钮 ---- */
+#jump-latest {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  font-size: 0.82em;
+  border-radius: 14px;
+  border: 1px solid var(--vscode-panel-border);
+  background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+  color: var(--vscode-foreground);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  opacity: 0.95;
+}
+
+#jump-latest:hover {
+  background: var(--vscode-list-hoverBackground, var(--vscode-editor-background));
+}
+
+#jump-latest svg {
+  display: block;
+}
+
+.msg {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  animation: fade-in 0.15s ease;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.msg .role {
+  font-size: 0.78em;
+  opacity: 0.55;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.msg .body {
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.55;
+}
+
+.msg.user {
+  align-items: flex-start;
+}
+
+.msg.user .body {
+  background: var(--vscode-input-background);
+  border: 1px solid var(--vscode-input-border, transparent);
+  border-radius: 10px 10px 10px 4px;
+  padding: 9px 12px;
+  max-width: 100%;
+}
+
+.msg.assistant .body {
+  padding: 0;
+  /* Markdown 已渲染成块级元素，交给标签自身排版，不再用 pre-wrap。 */
+  white-space: normal;
+}
+
+/* Markdown 渲染元素排版 */
+.msg.assistant .body p {
+  margin: 0 0 8px;
+}
+.msg.assistant .body p:last-child {
+  margin-bottom: 0;
+}
+.msg.assistant .body h3,
+.msg.assistant .body h4,
+.msg.assistant .body h5,
+.msg.assistant .body h6 {
+  margin: 12px 0 6px;
+  font-size: 1.05em;
+  font-weight: 600;
+}
+.msg.assistant .body ul,
+.msg.assistant .body ol {
+  margin: 4px 0 8px;
+  padding-left: 20px;
+}
+.msg.assistant .body li {
+  margin: 2px 0;
+}
+.msg.assistant .body code {
+  background: var(--vscode-textCodeBlock-background, rgba(127, 127, 127, 0.2));
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 0.9em;
+}
+.msg.assistant .body pre.code {
+  position: relative;
+  background: var(--vscode-textCodeBlock-background, rgba(127, 127, 127, 0.15));
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  margin: 6px 0;
+}
+.msg.assistant .body pre.code code {
+  background: none;
+  padding: 0;
+}
+.msg.assistant .body strong {
+  font-weight: 600;
+}
+
+/* ---- 代码块复制按钮 ---- */
+.code-copy {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 5px;
+  background: var(--vscode-editor-background);
+  color: var(--vscode-icon-foreground, var(--vscode-foreground));
+  cursor: pointer;
+  opacity: 0;
+  font-size: 0.78em;
+  transition: opacity 0.12s ease, background 0.12s ease;
+}
+
+.msg.assistant .body pre.code:hover .code-copy {
+  opacity: 0.85;
+}
+
+.code-copy:hover {
+  opacity: 1;
+  background: var(--vscode-toolbar-hoverBackground, rgba(127, 127, 127, 0.18));
+}
+
+.code-copy svg {
+  display: block;
+  width: 13px;
+  height: 13px;
+}
+
+/* ---- 消息 hover 操作条 ---- */
+.msg-actions {
+  display: flex;
+  gap: 2px;
+  margin-top: 2px;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.msg:hover .msg-actions,
+.msg:focus-within .msg-actions {
+  opacity: 0.85;
+}
+
+.msg-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  min-width: 24px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--vscode-icon-foreground, var(--vscode-foreground));
+  cursor: pointer;
+  font-size: 0.76em;
+  transition: background 0.12s ease;
+}
+
+.msg-action-btn:hover {
+  background: var(--vscode-toolbar-hoverBackground, rgba(127, 127, 127, 0.18));
+}
+
+.msg-action-btn.flashed {
+  color: var(--vscode-charts-green, #89d185);
+}
+
+/* 恢复按钮：破坏性操作，hover 用错误色提示。 */
+.msg-action-btn.restore-btn:hover {
+  color: var(--vscode-errorForeground);
+}
+
+.msg-action-btn svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+/* ---- 用户消息编辑态 ---- */
+.msg.editing .body {
+  display: none;
+}
+
+.edit-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.edit-textarea {
+  width: 100%;
+  min-height: 40px;
+  resize: none;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1.5;
+  color: var(--vscode-input-foreground);
+  background: var(--vscode-input-background);
+  border: 1px solid var(--vscode-focusBorder);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.edit-textarea:focus {
+  outline: none;
+}
+
+.edit-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.edit-actions button {
+  padding: 4px 12px;
+  font-size: 0.85em;
+}
+
+/* ---- 工具调用卡片 ---- */
+.tool-card {
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 8px;
+  padding: 9px 11px;
+  background: var(--vscode-editor-background);
+  font-size: 0.9em;
+}
+
+.tool-card .tool-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.tool-card .tool-name {
+  font-family: var(--vscode-editor-font-family, monospace);
+  color: var(--vscode-textLink-foreground);
+}
+
+.tool-card pre {
+  margin: 6px 0 0;
+  padding: 7px 9px;
+  background: var(--vscode-textCodeBlock-background);
+  border-radius: 6px;
+  overflow-x: auto;
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 0.95em;
+  max-height: 200px;
+}
+
+.tool-card .tool-result {
+  margin-top: 6px;
+  opacity: 0.85;
+}
+
+.tool-card.error {
+  border-color: var(--vscode-errorForeground);
+}
+
+/* ---- 工具卡片生命周期状态 ---- */
+.tool-card .tool-state-icon {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9em;
+  line-height: 1;
+}
+
+.tool-card .tool-state-label {
+  margin-left: auto;
+  font-size: 0.82em;
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+.tool-card.pending .tool-state-icon {
+  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
+  opacity: 0.7;
+}
+
+.tool-card.success .tool-state-icon {
+  color: var(--vscode-charts-green, #89d185);
+}
+
+.tool-card.error .tool-state-icon {
+  color: var(--vscode-errorForeground);
+}
+
+.tool-card.stopped {
+  opacity: 0.75;
+}
+
+.tool-card.stopped .tool-state-icon {
+  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
+}
+
+/* 执行中：状态图标区渲染成旋转 spinner（字形留空）。 */
+.tool-card.running .tool-state-icon::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--vscode-charts-blue, #3794ff);
+  border-top-color: transparent;
+  animation: tool-spin 0.7s linear infinite;
+}
+
+.tool-card.running .tool-state-label {
+  color: var(--vscode-charts-blue, #3794ff);
+  opacity: 0.9;
+}
+
+@keyframes tool-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- 思考过程（推理模型 reasoning，可折叠） ---- */
+.reasoning {
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 8px;
+  background: var(--vscode-textBlockQuote-background, var(--vscode-editor-background));
+  padding: 2px 10px;
+  font-size: 0.88em;
+  opacity: 0.9;
+}
+
+.reasoning-summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 0;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
+}
+
+/* 隐藏原生三角标记，改用旋转/静态自绘。 */
+.reasoning-summary::-webkit-details-marker {
+  display: none;
+}
+
+.reasoning-label {
+  font-weight: 500;
+}
+
+/* 展开/收起提示（借用箭头，随 open 态翻转）。 */
+.reasoning-summary::after {
+  content: "▸";
+  margin-left: auto;
+  font-size: 0.85em;
+  opacity: 0.6;
+  transition: transform 0.15s ease;
+}
+.reasoning[open] .reasoning-summary::after {
+  transform: rotate(90deg);
+}
+
+/* 思考中：标题前的旋转 spinner（复用工具卡片的 tool-spin 动画）。 */
+.reasoning-spinner {
+  flex-shrink: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--vscode-charts-blue, #3794ff);
+  border-top-color: transparent;
+  animation: tool-spin 0.7s linear infinite;
+}
+
+.reasoning.streaming .reasoning-label {
+  color: var(--vscode-charts-blue, #3794ff);
+}
+
+.reasoning-body {
+  margin: 2px 0 8px;
+  padding: 8px 10px;
+  border-left: 2px solid var(--vscode-panel-border);
+  background: var(--vscode-textCodeBlock-background);
+  border-radius: 4px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 0.95em;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+/* ---- 停止标记（保留部分输出时的末尾提示） ---- */
+.stopped-note {
+  margin-top: 6px;
+  font-size: 0.8em;
+  opacity: 0.55;
+  font-style: italic;
+}
+
+/* ---- 错误横幅（带重试） ---- */
+.error-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--vscode-errorForeground);
+  border-radius: 8px;
+  background: var(--vscode-inputValidation-errorBackground, rgba(122, 29, 29, 0.25));
+}
+
+.error-banner-msg {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.88em;
+  line-height: 1.45;
+  word-break: break-word;
+  color: var(--vscode-foreground);
+}
+
+.error-banner button {
+  flex-shrink: 0;
+  padding: 4px 14px;
+  font-size: 0.85em;
+}
+
+/* ---- 审批操作条 ---- */
+.approval {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.approval button {
+  flex: 1;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 0.72em;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: var(--vscode-badge-background);
+  color: var(--vscode-badge-foreground);
+}
+
+.badge.confirm {
+  background: var(--vscode-inputValidation-warningBackground, #7a5c00);
+}
+
+/* ---- 多步规划面板 ---- */
+#plan-panel {
+  border-top: 1px solid var(--vscode-panel-border);
+  padding: 9px 12px;
+  background: var(--vscode-editor-background);
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.plan-head {
+  font-size: 0.78em;
+  font-weight: 600;
+  opacity: 0.65;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.plan-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.plan-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 0.9em;
+  line-height: 1.4;
+}
+
+.plan-mark {
+  flex-shrink: 0;
+  width: 1em;
+  text-align: center;
+  opacity: 0.7;
+}
+
+.plan-step.done .plan-text {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+.plan-step.done .plan-mark {
+  color: var(--vscode-charts-green, #89d185);
+  opacity: 1;
+}
+
+.plan-step.in_progress .plan-mark {
+  color: var(--vscode-charts-blue, #3794ff);
+  opacity: 1;
+}
+
+.plan-step.in_progress .plan-text {
+  font-weight: 600;
+}
+
+/* ---- 状态栏 ---- */
+#status-bar {
+  padding: 3px 12px;
+  min-height: 18px;
+  font-size: 0.82em;
+  opacity: 0.65;
+  font-style: italic;
+}
+
+/* ---- 输入区 ---- */
+#input-area {
+  border-top: 1px solid var(--vscode-panel-border);
+  padding: 8px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--vscode-sideBar-background);
+}
+
+/* 输入行：@按钮 + 文本框 + 发送/停止，围成一个整体输入框。 */
+#input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 4px 4px 4px 6px;
+  border: 1px solid var(--vscode-input-border, var(--vscode-panel-border));
+  border-radius: 10px;
+  background: var(--vscode-input-background);
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+#input-row:focus-within {
+  border-color: var(--vscode-focusBorder);
+  box-shadow: 0 0 0 1px var(--vscode-focusBorder);
+}
+
+#input {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  height: auto;
+  max-height: 160px;
+  overflow-y: auto;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1.5;
+  color: var(--vscode-input-foreground);
+  background: transparent;
+  border: none;
+  padding: 5px 2px;
+}
+
+#input:focus {
+  outline: none;
+}
+
+#input-row .icon-btn {
+  flex-shrink: 0;
+}
+
+/* ---- 通用按钮 ---- */
+button {
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
+  border: none;
+  border-radius: 6px;
+  padding: 5px 14px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--vscode-button-hoverBackground);
+}
+
+button.secondary {
+  color: var(--vscode-button-secondaryForeground);
+  background: var(--vscode-button-secondaryBackground);
+}
+
+button.secondary:hover {
+  background: var(--vscode-button-secondaryHoverBackground);
+}
+
+button.secondary.danger:hover {
+  background: var(--vscode-inputValidation-errorBackground, #5a1d1d);
+  color: var(--vscode-foreground);
+}
+
+.notice {
+  padding: 12px;
+  opacity: 0.7;
+  line-height: 1.5;
+}
+
+.notice a {
+  color: var(--vscode-textLink-foreground);
+  cursor: pointer;
+}
+
+/* ---- 上下文附件 chip 栏 ---- */
+#context-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+#context-bar:empty {
+  display: none;
+}
+
+.context-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 5px 2px 8px;
+  font-size: 0.82em;
+  background: var(--vscode-badge-background);
+  color: var(--vscode-badge-foreground);
+  border-radius: 6px;
+  max-width: 100%;
+}
+
+.context-chip > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip-remove {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 0 2px;
+  font-size: 1.1em;
+  line-height: 1;
+  border-radius: 3px;
+}
+
+.chip-remove:hover {
+  color: var(--vscode-errorForeground);
+  background: transparent;
+}
+
+/* ---- 当前文件提示条 ---- */
+#active-file {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  font-size: 0.8em;
+  opacity: 0.65;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- 知识库管理面板 ---- */
+#knowledge-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  gap: 10px;
+  background: var(--vscode-sideBar-background);
+  animation: fade-in 0.12s ease;
+}
+
+#knowledge-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kp-title {
+  font-size: 1.05em;
+  font-weight: 600;
+}
+
+#knowledge-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85em;
+}
+
+.kp-stat {
+  opacity: 0.8;
+}
+
+.kp-mode {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.92em;
+}
+
+.kp-mode.mode-vector {
+  background: color-mix(
+    in srgb,
+    var(--vscode-charts-green, #89d185) 22%,
+    transparent
+  );
+  color: var(--vscode-charts-green, #89d185);
+}
+
+.kp-mode.mode-keyword {
+  background: color-mix(
+    in srgb,
+    var(--vscode-charts-blue, #3794ff) 20%,
+    transparent
+  );
+  color: var(--vscode-charts-blue, #3794ff);
+}
+
+.kp-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.85em;
+  opacity: 0.9;
+  cursor: pointer;
+}
+
+.kp-toggle input {
+  cursor: pointer;
+}
+
+#knowledge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#knowledge-actions button {
+  padding: 5px 10px;
+  font-size: 0.88em;
+}
+
+#knowledge-docs {
+  flex: 1;
+  overflow-y: auto;
+  border-top: 1px solid var(--vscode-panel-border);
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kp-doc {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  font-size: 0.85em;
+}
+
+.kp-doc:hover {
+  background: var(--vscode-list-hoverBackground, rgba(127, 127, 127, 0.12));
+}
+
+.kp-doc-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--vscode-editor-font-family, monospace);
+}
+
+.kp-doc-remove {
+  width: 20px;
+  height: 20px;
+  font-size: 1.1em;
+  line-height: 1;
+  opacity: 0;
+}
+
+.kp-doc:hover .kp-doc-remove {
+  opacity: 0.7;
+}
+
+.kp-doc-remove:hover {
+  opacity: 1;
+  color: var(--vscode-errorForeground);
+}
+
+.kp-empty {
+  opacity: 0.6;
+  font-size: 0.88em;
+  padding: 8px 2px;
+}

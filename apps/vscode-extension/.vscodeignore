@@ -1,0 +1,14 @@
+# 源码与构建配置：已由 esbuild 打进 dist/extension.js，无需入包
+src/**
+tsconfig.json
+esbuild.mjs
+**/*.ts
+**/*.map
+
+# 依赖：@ezcode/* 已 bundle，其余无运行时依赖
+node_modules/**
+
+# 杂项
+.gitignore
+.vscode/**
+**/.DS_Store

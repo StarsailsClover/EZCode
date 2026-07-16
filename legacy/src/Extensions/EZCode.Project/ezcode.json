@@ -1,0 +1,23 @@
+{
+  "id": "ezcode.core.project",
+  "name": "Project Explorer",
+  "version": "2.0.0",
+  "description": "Project workspace, file tree and project metadata tools",
+  "author": "EZCode Team",
+  "license": "MIT",
+  "type": "core",
+  "entryAssembly": "EZCode.Project.dll",
+  "entryClass": "EZCode.Project.ProjectPlugin",
+  "minAppVersion": "2.0.0",
+  "dependencies": {},
+  "permissions": ["filesystem.read", "filesystem.write"],
+  "features": ["project.info", "project.tree", "project.files", "project.workspace"],
+  "mcp": {
+    "enabled": true,
+    "tools": [
+      "project_info", "project_tree", "project_files", "project_readme", "project_configs",
+      "project_detect", "project_size", "project_recent", "project_ignore_patterns"
+    ]
+  },
+  "resources": { "dlls": ["EZCode.Project.dll"] }
+}

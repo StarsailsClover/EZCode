@@ -1,0 +1,23 @@
+{
+  "id": "ezcode.core.tasks",
+  "name": "Task Runner",
+  "version": "2.0.0",
+  "description": "Detect and run common project tasks",
+  "author": "EZCode Team",
+  "license": "MIT",
+  "type": "core",
+  "entryAssembly": "EZCode.Tasks.dll",
+  "entryClass": "EZCode.Tasks.TasksPlugin",
+  "minAppVersion": "2.0.0",
+  "dependencies": {},
+  "permissions": ["filesystem.read", "process.execute"],
+  "features": ["tasks.detect", "tasks.run", "tasks.npm", "tasks.dotnet"],
+  "mcp": {
+    "enabled": true,
+    "tools": [
+      "tasks_detect", "tasks_npm_scripts", "tasks_dotnet_projects", "tasks_run",
+      "tasks_test", "tasks_build", "tasks_clean", "tasks_env", "tasks_processes"
+    ]
+  },
+  "resources": { "dlls": ["EZCode.Tasks.dll"] }
+}

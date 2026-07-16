@@ -1,0 +1,23 @@
+{
+  "name": "ezcode",
+  "version": "26.0.0",
+  "private": true,
+  "description": "EZCode - an AI-native Agent IDE built on VS Code, with a TypeScript agent core and multi-provider LLM management.",
+  "license": "AGPL-3.0-only",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "clean": "npm run clean --workspaces --if-present"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  }
+}

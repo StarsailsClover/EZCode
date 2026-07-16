@@ -1,0 +1,20 @@
+{
+  "id": "ezcode.core.docs",
+  "name": "Documentation Tools",
+  "version": "2.0.0",
+  "description": "Documentation discovery, headings, links and statistics tools",
+  "author": "EZCode Team",
+  "license": "MIT",
+  "type": "core",
+  "entryAssembly": "EZCode.Docs.dll",
+  "entryClass": "EZCode.Docs.DocsPlugin",
+  "minAppVersion": "2.0.0",
+  "dependencies": {},
+  "permissions": ["filesystem.read"],
+  "features": ["docs.find", "docs.headings", "docs.links", "docs.stats", "docs.index"],
+  "mcp": {
+    "enabled": true,
+    "tools": ["docs_find", "docs_headings", "docs_links", "docs_stats", "docs_index"]
+  },
+  "resources": { "dlls": ["EZCode.Docs.dll"] }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "ezcode.core.quality",
+  "name": "Code Quality",
+  "version": "2.0.0",
+  "description": "Code quality scanning, metrics and validation tools",
+  "author": "EZCode Team",
+  "license": "MIT",
+  "type": "core",
+  "entryAssembly": "EZCode.Quality.dll",
+  "entryClass": "EZCode.Quality.QualityPlugin",
+  "minAppVersion": "2.0.0",
+  "dependencies": {},
+  "permissions": ["filesystem.read"],
+  "features": ["quality.scan", "quality.metrics", "quality.todos", "quality.duplicates", "quality.json"],
+  "mcp": {
+    "enabled": true,
+    "tools": ["quality_scan", "quality_metrics", "quality_todos", "quality_duplicates", "quality_json"]
+  },
+  "resources": { "dlls": ["EZCode.Quality.dll"] }
+}
